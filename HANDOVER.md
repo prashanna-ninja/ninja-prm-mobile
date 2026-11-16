@@ -23,6 +23,11 @@ point: **what exists, how to run it, what to watch out for, and what to do next.
 >
 > ### What to do next — in order
 >
+> 000000. **Relationship types (2026-11-16) — done, untested.** Backend §16 deployed. App:
+>         custom-type picker + "New type" in the contact form, custom types and "No
+>         relationship" in the list filter, merged-contact alert (FEAT-02 §2 Relationship).
+>         Test: create a type in the app → appears on the web; pick None → no badge; switch a
+>         custom-typed contact to Client → the web shows Client.
 > 00000. **Thread Back flicker (2026-11-10) — fixed, untested.** Back popped nothing and
 >        stacked inboxes (`replace("/messages")`); now `router.back()`. Test on the client's
 >        phone: open/close several threads, then swipe back / Android back from the inbox; it

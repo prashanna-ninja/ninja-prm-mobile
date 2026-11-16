@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import { CalendarDays, CircleCheck, MessageSquare, Mic } from "@/lib/icons";
 import { formatDateCompact } from "@/lib/format";
 import {
-  RELATIONSHIP_LABELS,
+  relationshipName,
   type ContactDetail,
 } from "@/types/contact.types";
 
@@ -76,10 +76,7 @@ export function ContactOverview({
         />
         <MetaRow
           label="Relationship"
-          value={
-            RELATIONSHIP_LABELS[contact.relationshipType] ??
-            contact.relationshipType
-          }
+          value={relationshipName(contact) ?? "None"}
         />
       </View>
     </View>

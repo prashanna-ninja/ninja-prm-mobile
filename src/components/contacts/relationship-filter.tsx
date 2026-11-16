@@ -1,9 +1,10 @@
 import { Pressable, ScrollView, Text } from "react-native";
 
+import { useRelationshipLabels } from "@/api/relationship-labels.api";
 import {
   RELATIONSHIP_LABELS,
   RELATIONSHIP_TYPES,
-  type RelationshipType,
+  type RelationshipFilterValue,
 } from "@/types/contact.types";
 
 /**
@@ -12,16 +13,24 @@ import {
  * Chips rather than the web's Filters dialog: there are only eight values and
  * one filter, so a dialog would be two extra taps for something a horizontal
  * scroll shows outright.
+ *
+ * Since 2026-11-16 (BACKEND-CHANGES §16): the user's custom types follow the
+ * built-ins (`label:<id>`), then "No relationship" (`none`).
  */
 export function RelationshipFilter({
   value,
   onChange,
   total,
 }: {
-  value: RelationshipType | null;
-  onChange: (next: RelationshipType | null) => void;
+  value: RelationshipFilterValue | null;
+  onChange: (next: RelationshipFilterValue | null) => void;
   total?: number;
 }) {
+  const labels = useRelationshipLabels();
+  // Tapping the active chip clears it — otherwise there's no way back to
+  // "All" without scrolling the row back to the start.
+  const toggle = (v: RelationshipFilterValue) => onChange(value === v ? null : v);
+
   return (
     <ScrollView
       horizontal
@@ -40,11 +49,16 @@ export function RelationshipFilter({
           key={type}
           label={RELATIONSHIP_LABELS[type]}
           active={value === type}
-          // Tapping the active chip clears it — otherwise there's no way back
-          // to "All" without scrolling the row back to the start.
-          onPress={() => onChange(value === type ? null : type)}
+          onPress={() => toggle(type)}
         />
       ))}
+      {(labels.data ?? []).map((label) => {
+        const v = `label:${label.id}` as const;
+        return (
+          <Chip key={label.id} label={label.name} active={value === v} onPress={() => toggle(v)} />
+        );
+      })}
+      <Chip label="No relationship" active={value === "none"} onPress={() => toggle("none")} />
     </ScrollView>
   );
 }

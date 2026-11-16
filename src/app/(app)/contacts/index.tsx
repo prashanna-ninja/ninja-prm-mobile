@@ -21,13 +21,13 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { usePullRefresh } from "@/hooks/use-pull-refresh";
 import { pluralize } from "@/lib/format";
 import { Plus, Users } from "@/lib/icons";
-import type { RelationshipType } from "@/types/contact.types";
+import type { RelationshipFilterValue } from "@/types/contact.types";
 
 export default function ContactsScreen() {
   const router = useRouter();
 
   const [search, setSearch] = React.useState("");
-  const [type, setType] = React.useState<RelationshipType | null>(null);
+  const [type, setType] = React.useState<RelationshipFilterValue | null>(null);
   const debouncedSearch = useDebouncedValue(search);
 
   const query = useInfiniteContacts({

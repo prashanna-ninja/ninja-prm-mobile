@@ -181,7 +181,7 @@ export default function ContactDetailScreen() {
             <View className="flex-row items-center gap-3">
               <ContactAvatar name={data.name} image={data.image} size={56} />
               <View className="min-w-0 flex-1 gap-1.5">
-                <RelationshipBadge type={data.relationshipType} />
+                <RelationshipBadge type={data.relationshipType} label={data.relationshipLabel} />
                 <TagBadges tags={data.tags} max={Infinity} size="md" />
                 {data.archived ? (
                   <Text className="font-sans text-xs text-muted-foreground">

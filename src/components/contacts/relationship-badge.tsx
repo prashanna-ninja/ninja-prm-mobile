@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 
 import {
   RELATIONSHIP_LABELS,
+  type RelationshipLabel,
   type RelationshipType,
 } from "@/types/contact.types";
 
@@ -23,16 +24,24 @@ const STYLES: Record<RelationshipType, { bg: string; fg: string }> = {
   OTHER: { bg: "#F4F4F5", fg: "#52525B" },
 };
 
+/** A custom relationship the user named on the web. One colour for all. */
+const CUSTOM = { bg: "#E0F2FE", fg: "#075985" };
+
 export function RelationshipBadge({
   type,
+  label: custom,
   size = "md",
 }: {
-  type: RelationshipType;
+  /** Null = none (renders nothing) or a custom label. */
+  type: RelationshipType | null;
+  label?: RelationshipLabel | null;
   size?: "sm" | "md";
 }) {
+  // No relationship: show nothing, not an empty grey pill (2026-11-16).
+  if (!custom && !type) return null;
   // Unknown values shouldn't crash the row — the API could add a type.
-  const style = STYLES[type] ?? STYLES.OTHER;
-  const label = RELATIONSHIP_LABELS[type] ?? type;
+  const style = custom ? CUSTOM : (STYLES[type!] ?? STYLES.OTHER);
+  const label = custom ? custom.name : (RELATIONSHIP_LABELS[type!] ?? type);
 
   return (
     <View

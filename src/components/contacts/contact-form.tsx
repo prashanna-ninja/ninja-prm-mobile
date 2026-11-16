@@ -1,6 +1,10 @@
 import * as React from "react";
 import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 
+import {
+  useCreateRelationshipLabel,
+  useRelationshipLabels,
+} from "@/api/relationship-labels.api";
 import { useCreateTag, useTags } from "@/api/tags.api";
 import { ChipInput } from "@/components/contacts/chip-input";
 import { describeError } from "@/components/ui/states";
@@ -11,13 +15,24 @@ import {
   parseStringList,
   type ContactDetail,
   type CreateContactInput,
+  type RelationshipLabel,
   type RelationshipType,
   type UpdateContactInput,
 } from "@/types/contact.types";
 
 export type ContactFormValues = {
   name: string;
-  relationshipType: RelationshipType;
+  /**
+   * Built-in type, custom label, or neither (both null = "None"). Never
+   * both: picking one clears the other, as the web does.
+   */
+  relationshipType: RelationshipType | null;
+  relationshipLabelId: string | null;
+  /**
+   * The contact's custom label when the form opened. Shown even before (or
+   * if) the label list loads, so the current choice is never invisible.
+   */
+  currentLabel: RelationshipLabel | null;
   email: string;
   /** One box per number. The PRM stores every number a contact has. */
   phones: string[];
@@ -30,7 +45,10 @@ export type ContactFormValues = {
 
 export const EMPTY_CONTACT_FORM: ContactFormValues = {
   name: "",
-  relationshipType: "FRIEND",
+  // The web's new-contact form starts with no relationship (2026-11).
+  relationshipType: null,
+  relationshipLabelId: null,
+  currentLabel: null,
   email: "",
   phones: [""],
   location: "",
@@ -47,10 +65,10 @@ function cleanPhones(phones: string[]): string[] {
 
 /** Only send fields the user actually filled. */
 export function toCreateInput(v: ContactFormValues): CreateContactInput {
-  const input: CreateContactInput = {
-    name: v.name.trim(),
-    relationshipType: v.relationshipType,
-  };
+  const input: CreateContactInput = { name: v.name.trim() };
+  // Omitted = no relationship (the server's default).
+  if (v.relationshipLabelId) input.relationshipLabelId = v.relationshipLabelId;
+  else if (v.relationshipType) input.relationshipType = v.relationshipType;
   const phones = cleanPhones(v.phones);
   if (v.email.trim()) input.email = v.email.trim();
   if (phones.length) input.phone = phones;
@@ -67,7 +85,9 @@ export function contactToForm(c: ContactDetail): ContactFormValues {
   const phones = parseStringList(c.phone);
   return {
     name: c.name,
-    relationshipType: c.relationshipType,
+    relationshipType: c.relationshipLabel ? null : c.relationshipType,
+    relationshipLabelId: c.relationshipLabel?.id ?? c.relationshipLabelId ?? null,
+    currentLabel: c.relationshipLabel ?? null,
     email: c.email ?? "",
     phones: phones.length ? phones : [""],
     location: c.location ?? "",
@@ -96,8 +116,14 @@ export function toUpdateInput(
   for (const k of ["name", "email", "location", "about"] as const) {
     if (v[k].trim() !== initial[k].trim()) input[k] = v[k].trim();
   }
-  if (v.relationshipType !== initial.relationshipType) {
+  // Send BOTH, so switching built-in <-> custom <-> none clears the other
+  // side (BACKEND-CHANGES §16 resolves them together).
+  if (
+    v.relationshipType !== initial.relationshipType ||
+    v.relationshipLabelId !== initial.relationshipLabelId
+  ) {
     input.relationshipType = v.relationshipType;
+    input.relationshipLabelId = v.relationshipLabelId;
   }
   const phones = cleanPhones(v.phones);
   if (!sameList(phones, cleanPhones(initial.phones))) input.phone = phones;
@@ -105,6 +131,186 @@ export function toUpdateInput(
   if (!sameList(v.dislikes, initial.dislikes)) input.dislikes = v.dislikes;
   if (!sameSet(v.tagIds, initial.tagIds)) input.tagIds = v.tagIds;
   return input;
+}
+
+function ChoiceChip({
+  label,
+  active,
+  onPress,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      className={`rounded-full border px-3.5 py-2 active:opacity-70 ${
+        active ? "border-primary bg-primary" : "border-border bg-card"
+      }`}
+    >
+      <Text
+        className={`font-sans-medium text-[13px] ${
+          active ? "text-primary-foreground" : "text-card-foreground"
+        }`}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/**
+ * None · the 8 built-ins · the user's custom types · "+ New type". Picking a
+ * built-in clears the custom one and vice versa (BACKEND-CHANGES §16).
+ */
+function RelationshipPicker({
+  values,
+  onChange,
+}: {
+  values: ContactFormValues;
+  onChange: (next: ContactFormValues) => void;
+}) {
+  const labels = useRelationshipLabels();
+  const create = useCreateRelationshipLabel();
+  const [adding, setAdding] = React.useState(false);
+  const [draft, setDraft] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+
+  // The list, plus the contact's current label if the list hasn't got it
+  // (still loading, failed, or it was just created).
+  const custom = React.useMemo(() => {
+    const list = [...(labels.data ?? [])];
+    const cur = values.currentLabel;
+    if (cur && !list.some((l) => l.id === cur.id)) list.unshift(cur);
+    return list;
+  }, [labels.data, values.currentLabel]);
+
+  const pickType = (type: RelationshipType | null) =>
+    onChange({ ...values, relationshipType: type, relationshipLabelId: null });
+  const pickLabel = (label: RelationshipLabel) =>
+    onChange({ ...values, relationshipType: null, relationshipLabelId: label.id });
+
+  const add = async () => {
+    const name = draft.trim().replace(/\s+/g, " ");
+    if (!name || create.isPending) return;
+    setError(null);
+    try {
+      // The server reuses a same-named type, so this never duplicates.
+      const label = await create.mutateAsync(name);
+      onChange({
+        ...values,
+        relationshipType: null,
+        relationshipLabelId: label.id,
+        // Keep it visible before the refetched list lands.
+        currentLabel: label,
+      });
+      setDraft("");
+      setAdding(false);
+    } catch (err) {
+      setError(describeError(err));
+    }
+  };
+
+  const disabled = !draft.trim() || draft.trim().length > 40 || create.isPending;
+
+  return (
+    <View className="gap-3">
+      <View className="flex-row flex-wrap gap-2">
+        <ChoiceChip
+          label="None"
+          active={!values.relationshipType && !values.relationshipLabelId}
+          onPress={() => pickType(null)}
+        />
+        {RELATIONSHIP_TYPES.map((type) => (
+          <ChoiceChip
+            key={type}
+            label={RELATIONSHIP_LABELS[type]}
+            active={values.relationshipType === type}
+            onPress={() => pickType(type)}
+          />
+        ))}
+        {custom.map((label) => (
+          <ChoiceChip
+            key={label.id}
+            label={label.name}
+            active={values.relationshipLabelId === label.id}
+            onPress={() => pickLabel(label)}
+          />
+        ))}
+        {!adding ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="New relationship type"
+            onPress={() => setAdding(true)}
+            className="flex-row items-center gap-1 rounded-full border border-dashed border-border px-3.5 py-2 active:opacity-70"
+          >
+            <Plus size={13} color="#AD5100" strokeWidth={2.4} />
+            <Text className="font-sans-medium text-[13px] text-primary-strong">New type</Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {labels.isError ? (
+        <Pressable onPress={() => void labels.refetch()} className="active:opacity-70">
+          <Text className="font-sans text-[13px] text-destructive">
+            Couldn&apos;t load your relationship types. Tap to retry.
+          </Text>
+        </Pressable>
+      ) : null}
+
+      {adding ? (
+        <View className="gap-2">
+          <View className="flex-row items-center gap-2">
+            <TextInput
+              value={draft}
+              onChangeText={setDraft}
+              onSubmitEditing={() => void add()}
+              placeholder="e.g. Referral partner"
+              placeholderTextColor="#A1A1AA"
+              selectionColor="#FF8900"
+              autoCapitalize="sentences"
+              autoFocus
+              maxLength={40}
+              returnKeyType="done"
+              className={`flex-1 ${INPUT_CLASS}`}
+            />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Add relationship type"
+              onPress={() => void add()}
+              disabled={disabled}
+              className="h-11 flex-row items-center justify-center gap-1 rounded-xl border border-border px-3.5 active:opacity-70"
+              style={{ opacity: disabled ? 0.5 : 1 }}
+            >
+              {create.isPending ? (
+                <ActivityIndicator size="small" color="#AD5100" />
+              ) : (
+                <Plus size={14} color="#AD5100" strokeWidth={2.4} />
+              )}
+              <Text className="font-sans-medium text-[13px] text-primary-strong">Add</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Cancel new type"
+              onPress={() => {
+                setAdding(false);
+                setDraft("");
+                setError(null);
+              }}
+              hitSlop={8}
+              className="h-10 w-10 items-center justify-center rounded-full border border-border active:opacity-70"
+            >
+              <X size={16} color="#71717A" strokeWidth={2} />
+            </Pressable>
+          </View>
+          {error ? <Text className="font-sans text-[13px] text-destructive">{error}</Text> : null}
+        </View>
+      ) : null}
+    </View>
+  );
 }
 
 const INPUT_CLASS =
@@ -145,31 +351,8 @@ export function ContactForm({
           />
         </Field>
 
-        <Field label="Relationship type" required>
-          <View className="flex-row flex-wrap gap-2">
-            {RELATIONSHIP_TYPES.map((type) => {
-              const active = values.relationshipType === type;
-              return (
-                <Pressable
-                  key={type}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => set("relationshipType", type)}
-                  className={`rounded-full border px-3.5 py-2 active:opacity-70 ${
-                    active ? "border-primary bg-primary" : "border-border bg-card"
-                  }`}
-                >
-                  <Text
-                    className={`font-sans-medium text-[13px] ${
-                      active ? "text-primary-foreground" : "text-card-foreground"
-                    }`}
-                  >
-                    {RELATIONSHIP_LABELS[type]}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+        <Field label="Relationship">
+          <RelationshipPicker values={values} onChange={onChange} />
         </Field>
       </Section>
 

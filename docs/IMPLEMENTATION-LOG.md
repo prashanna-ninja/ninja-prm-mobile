@@ -820,3 +820,29 @@ Messages → back in the thread, not the inbox). Each tab's stack kept its state
 bottom-tabs 7.19): leaving a tab resets it to its root, for every tab. Cross-tab flows still work
 because they navigate explicitly (contact → Text → thread → Back = `replace` to the contact).
 Drafts survive (on disk). Typecheck clean; not device-tested.
+
+---
+
+## 2026-11-16 — Backend pull review; relationship types (BACKEND-CHANGES §16)
+
+The user pulled `ref/prm` (6ad7a50 → 06bb412, 17 commits). New: Fix 2 merged (PR #12);
+custom relationship types + optional relationship (web only, a0265c6); POST contacts merges
+duplicates by phone/email (`mergedIntoExisting`); recordings no longer auto-create tasks (action
+items listed, create on demand); Microsoft two-way contact sync with photos and unmerge; Excel
+import, dedupe manager, paginated contacts table; SMS contact matching prefers the main number.
+Schema changed (new `RelationshipLabel`, nullable `relationshipType`), so it needs `db push`.
+
+App (part 1): relationship is nullable everywhere; the badge renders nothing for none and the
+label name for a custom type (it used to render an empty grey pill); form has **None**, keeps an
+existing custom label as a chip, sends type + label together on edit; "Already in your contacts"
+alert when POST merged. Wrote `docs/prompts/BACKEND-RELATIONSHIP-LABELS.md` (part 2: label in
+every v1 contact response, `resolveRelationship` on POST/PATCH, `none`/`label:` filter,
+`/api/v1/relationship-labels`). Typecheck clean; not device-tested.
+
+Later 2026-11-16: reviewed the backend's §16 work (`api-relationship-labels`, uncommitted at the
+time): matches the prompt, web logic moved into `src/lib/contacts/relationship.ts` unchanged,
+`tsc` clean. The user deployed it. App part 2: `RelationshipPicker` in the contact form (None,
+built-ins, custom types, "+ New type" → POST `/api/v1/relationship-labels`, selected at once),
+custom types + "No relationship" in the contacts list filter. New
+`src/api/relationship-labels.api.ts`, `qk.relationshipLabels`, `RelationshipFilterValue`.
+Typecheck clean; not device-tested.

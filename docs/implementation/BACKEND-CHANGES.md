@@ -410,3 +410,24 @@ number, which is unverified, and stale routes would build up.
 **Also noticed:** `resolvePublicOrigin` probes for an apex→www redirect per instance, hourly, with
 a 4s timeout. A failed probe falls back to raw `APP_URL`, so the expected URL could differ between
 instances. Out of scope here; the prompt asks the backend session to report it.
+
+---
+
+## 16. Custom relationship types in `/api/v1` (requested 2026-11-16)
+
+**Status:** **live** (deployed 2026-11-16, `ninja_prm` branch `api-relationship-labels`, reviewed
+OK). Prompt: `docs/prompts/BACKEND-RELATIONSHIP-LABELS.md`.
+
+**Why:** a0265c6 added custom relationship types on the web (`RelationshipLabel`, nullable
+`Contact.relationshipType`, `relationshipLabelId`, `resolveRelationship`), but only through
+server actions. The v1 contacts routes still treat relationship as a required built-in enum, so
+the app can't see or pick custom types, and a PATCH of `relationshipType` on a contact with a
+label leaves the label set (both set; the web keeps showing the label).
+
+**Ask:** contacts list/detail/POST/PATCH return `relationshipLabel { id, name } | null` and
+resolve `relationshipType` + `relationshipLabelId` together via `resolveRelationship` (same as the
+web actions; null = none, not OTHER); list filter takes `none` / `label:<id>`; new
+`GET/POST /api/v1/relationship-labels`. No schema change.
+
+**App side:** done 2026-11-16: null-safe badge, None option, label picker (list + create) in
+the contact form, `none` / custom types in the list filter (FEAT-02 §2 Relationship).

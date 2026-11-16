@@ -48,7 +48,11 @@ export function ContactRow({ contact }: { contact: ContactListItem }) {
           >
             {contact.name}
           </Text>
-          <RelationshipBadge type={contact.relationshipType} size="sm" />
+          <RelationshipBadge
+            type={contact.relationshipType}
+            label={contact.relationshipLabel}
+            size="sm"
+          />
         </View>
 
         {subtitle ? (

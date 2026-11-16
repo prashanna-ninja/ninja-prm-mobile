@@ -33,6 +33,23 @@ export const RELATIONSHIP_LABELS: Record<RelationshipType, string> = {
 export type Tag = { id: string; name: string; color: string };
 
 /**
+ * A relationship name the user made on the web (2026-11, `RelationshipLabel`).
+ * A contact has a built-in `relationshipType` OR a label OR neither, never
+ * both. In the API since 2026-11-16 (BACKEND-CHANGES §16).
+ */
+export type RelationshipLabel = { id: string; name: string };
+
+/** What to show for a contact's relationship, or null for none. */
+export function relationshipName(c: {
+  relationshipType: RelationshipType | null;
+  relationshipLabel?: RelationshipLabel | null;
+}): string | null {
+  if (c.relationshipLabel) return c.relationshipLabel.name;
+  if (!c.relationshipType) return null;
+  return RELATIONSHIP_LABELS[c.relationshipType] ?? c.relationshipType;
+}
+
+/**
  * A row in the list. Note it has NO `archived` or `updatedAt` — the list
  * `select` omits them. Don't assume the detail shape here.
  */
@@ -43,7 +60,10 @@ export type ContactListItem = {
   email: string | null;
   phone: string | null;
   image: string | null;
-  relationshipType: RelationshipType;
+  /** Null = no relationship, or a custom label (see `relationshipLabel`). */
+  relationshipType: RelationshipType | null;
+  relationshipLabelId?: string | null;
+  relationshipLabel?: RelationshipLabel | null;
   company: { name: string } | null;
   _count: {
     interactions: number;
@@ -53,12 +73,18 @@ export type ContactListItem = {
   tags: Tag[];
 };
 
+/**
+ * List filter value: a built-in type, "none" (no relationship) or
+ * "label:<id>" (a custom type). Anything else is ignored server-side.
+ */
+export type RelationshipFilterValue = RelationshipType | "none" | `label:${string}`;
+
 export type ContactListParams = {
   page?: number;
   pageSize?: number;
   search?: string;
-  /** Omit for all. An INVALID value 500s server-side, so only send real ones. */
-  relationshipType?: RelationshipType;
+  /** Omit for all. */
+  relationshipType?: RelationshipFilterValue;
   archived?: boolean;
   sortBy?: "name" | "relationshipType" | "updatedAt" | "createdAt";
   sortOrder?: "asc" | "desc";
@@ -103,7 +129,10 @@ export type ContactDetail = {
   ownerId: string;
   visibility: "PRIVATE" | "SHARED";
   name: string;
-  relationshipType: RelationshipType;
+  /** Null = no relationship, or a custom label (see `relationshipLabel`). */
+  relationshipType: RelationshipType | null;
+  relationshipLabelId?: string | null;
+  relationshipLabel?: RelationshipLabel | null;
   companyId: string | null;
   email: string | null;
   phone: string | null;
@@ -128,12 +157,22 @@ export type ContactDetail = {
   tasks?: ContactTask[];
   interactions?: ContactInteraction[];
   importantDates?: ImportantDate[];
+  /**
+   * POST only (2026-11): true when the server found the same phone/email
+   * already saved and merged the new entry into that contact (this row).
+   */
+  mergedIntoExisting?: boolean;
 };
 
 /** What POST /contacts accepts. `name` is the only required field. */
 export type CreateContactInput = {
   name: string;
-  relationshipType?: RelationshipType;
+  /**
+   * Built-in type, OR `relationshipLabelId` for a custom one; the server
+   * clears the other. Both `null` (or omitted on create) = no relationship.
+   */
+  relationshipType?: RelationshipType | null;
+  relationshipLabelId?: string | null;
   email?: string;
   /** A list of numbers (or one string); the server de-dupes and stores a JSON list. */
   phone?: string | string[];

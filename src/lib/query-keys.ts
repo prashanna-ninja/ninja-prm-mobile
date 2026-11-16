@@ -26,6 +26,10 @@ export const qk = {
     all: () => ["tags"] as const,
   },
 
+  relationshipLabels: {
+    all: () => ["relationship-labels"] as const,
+  },
+
   tasks: {
     all: () => ["tasks"] as const,
     lists: () => ["tasks", "list"] as const,

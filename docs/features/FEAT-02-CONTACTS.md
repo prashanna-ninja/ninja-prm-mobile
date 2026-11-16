@@ -69,6 +69,24 @@ The tab sits third, between Recordings and Settings (`src/app/(app)/_layout.tsx`
   contact links), plus `tags` when tags changed (counts).
 - Save is disabled until something changed. Cancelling with changes asks first.
 
+### Relationship (2026-11-16)
+
+The web added custom relationship types and made relationship optional (a0265c6). A contact has
+a built-in `relationshipType`, a custom `relationshipLabel`, or neither, never both.
+- `RelationshipBadge` renders **nothing** for none, and the label's name (one sky-blue style) for
+  a custom type. `relationshipName()` is the shared text helper.
+- The form's `RelationshipPicker`: **None** · the 8 built-ins · the user's custom types
+  (`useRelationshipLabels`, `src/api/relationship-labels.api.ts`) · **+ New type** (inline
+  input, POST `/api/v1/relationship-labels`, max 40 chars; the server reuses a same-named type).
+  A new type is selected at once. The contact's current label is always shown, even before the
+  list loads. Create omits relationship for None. Edit sends `relationshipType` **and**
+  `relationshipLabelId` together whenever either changed.
+- The list filter: All · built-ins · custom types (`label:<id>`) · **No relationship** (`none`).
+- A new contact whose phone/email already exists is **merged** server-side (POST returns the
+  existing contact with `mergedIntoExisting: true`); the app opens it and says so.
+- Needs BACKEND-CHANGES §16 (deployed 2026-11-16). Not in the app: renaming or deleting a
+  custom type (web only).
+
 ### Detail — `contacts/[id].tsx`
 
 Top to bottom: avatar + relationship badge · tappable phone/email/location/company/birthday rows ·

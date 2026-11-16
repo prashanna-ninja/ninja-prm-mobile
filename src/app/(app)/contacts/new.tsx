@@ -28,6 +28,15 @@ export default function NewContactScreen() {
       // replace, not push — backing out of a new contact should land on the
       // list, not on the empty form you just submitted.
       router.replace({ pathname: "/contacts/[id]", params: { id: contact.id } });
+      // Same phone/email already saved: the server merged this entry into
+      // that contact (2026-11) instead of making a duplicate. Say so, or it
+      // looks like the app opened the wrong person.
+      if (contact.mergedIntoExisting) {
+        Alert.alert(
+          "Already in your contacts",
+          `${contact.name} was already saved with that number or email, so the new details were added to them.`,
+        );
+      }
     } catch (err) {
       Alert.alert("Couldn't save contact", describeError(err));
     }
