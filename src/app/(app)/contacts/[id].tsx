@@ -105,10 +105,15 @@ export default function ContactDetailScreen() {
   const textNumber = async (phone: string) => {
     try {
       const { threadId } = await startSms.mutateAsync({ to: phone });
-      router.push({
-        pathname: "/messages/[threadId]",
-        params: { threadId, title: data?.name ?? phone, fromContact: id },
-      });
+      // `withAnchor` puts the inbox under the thread, so the Messages tab
+      // isn't left holding only this thread after Back returns here.
+      router.push(
+        {
+          pathname: "/messages/[threadId]",
+          params: { threadId, title: data?.name ?? phone, fromContact: id },
+        },
+        { withAnchor: true },
+      );
     } catch (err) {
       Alert.alert("Couldn't open the conversation", describeError(err));
     }
@@ -271,16 +276,16 @@ export default function ContactDetailScreen() {
             <OpenTasksBlock
               tasks={openTasks}
               onOpen={(taskId) =>
-                router.push({
-                  pathname: "/tasks/[id]",
-                  params: { id: taskId, fromContact: id },
-                })
+                router.push(
+                  { pathname: "/tasks/[id]", params: { id: taskId, fromContact: id } },
+                  { withAnchor: true },
+                )
               }
               onAdd={() =>
-                router.push({
-                  pathname: "/tasks/new",
-                  params: { contactId: id, contactName: data.name },
-                })
+                router.push(
+                  { pathname: "/tasks/new", params: { contactId: id, contactName: data.name } },
+                  { withAnchor: true },
+                )
               }
             />
 

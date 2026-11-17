@@ -114,9 +114,15 @@ export default function ThreadScreen() {
     if (params.fromContact) {
       // Opened from a contact (another tab): Back returns there.
       router.replace({ pathname: "/contacts/[id]", params: { id: params.fromContact } });
-    } else if (router.canGoBack()) {
+    } else if ((navigation.getState()?.index ?? 0) > 0) {
+      // Something is under us IN THIS STACK (the inbox): pop to it.
       router.back();
     } else {
+      // We're alone in the Messages stack. ⚠️ Not `router.canGoBack()`: that
+      // also counts the TAB history, so it says yes and `back()` jumps to
+      // whatever tab was open before (Home, after a notification tap), leaving
+      // this thread as the Messages tab's only screen. Tapping the tab then
+      // reopened it (client video, 2026-11-17). Replace swaps it for the inbox.
       router.replace("/messages");
     }
   };

@@ -846,3 +846,19 @@ built-ins, custom types, "+ New type" → POST `/api/v1/relationship-labels`, se
 custom types + "No relationship" in the contacts list filter. New
 `src/api/relationship-labels.api.ts`, `qk.relationshipLabels`, `RelationshipFilterValue`.
 Typecheck clean; not device-tested.
+
+---
+
+## 2026-11-17 — Back from a thread opened by a notification
+
+Client video: after tapping an SMS notification, Back went to Home, and the Messages tab kept
+reopening that thread until the app restarted. Not reproducible in the simulator, because there
+the Messages tab had usually been opened already. Cause: a plain `router.push` into a tab whose
+stack isn't mounted yet ignores `unstable_settings.initialRouteName`, so the stack held only the
+thread. `router.canGoBack()` was still true (it counts tab history), so `back()` switched to the
+previous tab. `popToTopOnBlur` couldn't help, because the thread *was* the top.
+
+Fix: `{ withAnchor: true }` on the cross-tab pushes (`lib/push-links.ts` SMS, contact → Text,
+contact → task / new task). The thread's Back now checks this stack's own depth and replaces with
+`/messages` when the thread is alone. Typecheck clean; needs a new build and a device check
+(FEAT-04 §5).

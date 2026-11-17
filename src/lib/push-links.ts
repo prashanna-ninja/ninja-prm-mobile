@@ -41,7 +41,14 @@ export function openPushTarget(data: PushData) {
       // Already reading it: pushing again would stack a second copy of the
       // same thread, and Back would then seem to go back twice.
       if (isViewingThread(data.threadId)) return;
-      router.push({ pathname: "/messages/[threadId]", params: { threadId: data.threadId } });
+      // ⚠️ `withAnchor`: if the Messages tab hasn't been opened yet this run
+      // (the usual case: the app opens on Home), a plain push builds its
+      // stack with ONLY the thread. `initialRouteName` in the layout is
+      // ignored unless asked for, so there's no inbox to go back to.
+      router.push(
+        { pathname: "/messages/[threadId]", params: { threadId: data.threadId } },
+        { withAnchor: true },
+      );
       return;
     case "tasks_due":
       router.push("/tasks");

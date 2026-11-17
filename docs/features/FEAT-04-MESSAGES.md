@@ -88,6 +88,15 @@ The thread's Back **pops** (`router.back()`); only `fromContact` uses `replace` 
 swipe-back / Android back then walks through the copies (client-reported flicker). Double taps
 are guarded on Back, on inbox rows, and a notification tap for the open thread does nothing.
 
+**Opening a thread from outside the tab (2026-11-17).** A notification tap, or a contact's
+Text button, pushes `/messages/[threadId]` **with `{ withAnchor: true }`**. Without it, if the
+Messages tab hadn't been opened yet that run, Expo Router built the stack with *only* the thread
+(`initialRouteName` is ignored on a plain push). Back then left the tab — `router.canGoBack()`
+counts tab history, so `back()` went to Home — and tapping Messages reopened the same thread
+until the app was restarted (client video). Back now checks *this stack's* depth
+(`navigation.getState().index > 0`) and replaces with the inbox when the thread is alone.
+The contact → task / new-task pushes got `withAnchor` too.
+
 ### Drafts (2026-11-08) — `lib/sms-drafts.ts`
 
 - Unsent text stays in a thread's box after going back, and after the app is killed. Local only;
@@ -162,6 +171,8 @@ would only have got more common.
 - [ ] On device: keyboard on **both platforms** — composer sits on top of it, no gap, no overlap.
 - [ ] On device: Save contact (new + existing) → thread re-keys → contact shows the number.
 - [ ] On device: contact → Text → thread → Back lands on the contact.
+- [ ] On device, app freshly opened on Home: tap an SMS notification → thread → Back lands on
+      the **inbox**; the Messages tab then shows the inbox, not the thread.
 - [ ] On device: Settings gear on Home → Settings → back; theme still switches.
 
 ## 6. Known gaps
