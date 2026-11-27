@@ -9,6 +9,20 @@
  */
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL ?? "";
 
+/**
+ * App Store / Play reviewer sign-in (docs/features/FEAT-06-ACCOUNT-AND-REVIEW.md).
+ * When BOTH are set at build time, typing REVIEW_EMAIL on the login screen
+ * calls POST /api/reviewer-login instead of emailing a magic link.
+ *
+ * The secret ends up in the JS bundle, so treat it as known to anyone with the
+ * app. The real gate is the server's REVIEW_LOGIN_ENABLED: off → 404, even for
+ * builds already on phones. Both values are set in eas.json (preview +
+ * production); rotate the secret there and on Vercel after approval.
+ */
+export const REVIEW_EMAIL = (process.env.EXPO_PUBLIC_REVIEW_EMAIL ?? "").trim().toLowerCase();
+export const REVIEW_LOGIN_SECRET = process.env.EXPO_PUBLIC_REVIEW_LOGIN_SECRET ?? "";
+export const REVIEW_LOGIN_ENABLED = !!REVIEW_EMAIL && !!REVIEW_LOGIN_SECRET;
+
 if (!API_BASE_URL) {
   console.warn(
     "[env] EXPO_PUBLIC_API_BASE_URL is not set. Copy .env.example to .env and " +

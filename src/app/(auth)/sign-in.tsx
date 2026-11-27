@@ -6,6 +6,8 @@ import { AuthHero } from "@/components/login/auth-hero";
 import { AUTH } from "@/components/login/auth-palette";
 import { FadeIn } from "@/components/login/fade-in";
 import { useLoginForm } from "@/components/login/login-form";
+import { LINKS } from "@/constants/links";
+import { openWebPage } from "@/lib/open-link";
 
 /**
  * Magic-link sign-in. Thin route: brand-orange hero up top, white sheet
@@ -70,7 +72,23 @@ export default function SignInScreen() {
                 textAlign: "center",
               }}
             >
-              Invite-only access. Contact your administrator if you can't sign in.
+              By continuing, you agree to our{" "}
+              <Text
+                accessibilityRole="link"
+                onPress={() => void openWebPage(LINKS.terms)}
+                style={{ color: AUTH.inkSoft, textDecorationLine: "underline" }}
+              >
+                Terms of Service
+              </Text>{" "}
+              and{" "}
+              <Text
+                accessibilityRole="link"
+                onPress={() => void openWebPage(LINKS.privacy)}
+                style={{ color: AUTH.inkSoft, textDecorationLine: "underline" }}
+              >
+                Privacy Policy
+              </Text>
+              .
             </Text>
           </FadeIn>
         </View>

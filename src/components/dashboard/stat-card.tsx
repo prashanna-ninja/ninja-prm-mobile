@@ -41,7 +41,7 @@ export function StatCard({
       disabled={!onPress}
       className={`flex-1 gap-1 rounded-lg border p-4 ${
         accent
-          ? "border-primary/30 bg-primary-soft"
+          ? "border-primary-soft bg-primary-soft"
           : "border-border bg-card"
       } ${onPress ? "active:opacity-70" : ""}`}
     >

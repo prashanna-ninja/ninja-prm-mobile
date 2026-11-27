@@ -903,3 +903,23 @@ the Plaud/Granola/Fireflies/Fieldy/Google/Microsoft/Apple Calendar integrations.
 model cascades from `User`. The legal entity, ABN/ACN and address come from
 `../ninja_crm/docs/PRIVACY-POLICY.md` (same company); `ref/prm` has none. The `privacy@` and
 `support@ninjaprm.com.au` mailboxes are new and must be created before submission.
+
+Later 2026-11-27 — reviewed the backend's §18 work in `../ninja_prm` (`feat/legal-and-deletion`,
+uncommitted there) at the user's request: typecheck clean, legal text matches the prompt,
+deletion order is right (Stripe first and aborts on failure; rows; Google revoke; R2 only under the
+user's own prefixes; email), Stripe webhook made tolerant of deleted users. Flagged a stray empty
+`{const` file in that repo's root. The user changed the reviewer to `reviewer@adviceninja.com.au`
+and seeded it (no SMS).
+
+Then the app side (FEAT-06): Settings → Help & legal (Support, Privacy, Terms via
+`expo-web-browser`), Settings → Delete account (`useDeleteAccount`, two confirmations; on success
+`unregisterForSignOut` + `signOut`, and the Expo client clears the stored cookie before its
+sign-out request, so a 401 from the already-deleted session doesn't matter), sign-in footer links
+replacing "Invite-only access…", reviewer bypass in `useLoginForm` (`reviewerLogin` →
+`storeSessionCookie` → `refetch`). `eas.json`: `EXPO_PUBLIC_REVIEW_EMAIL` and `"environment"` on
+preview/production; the secret goes in EAS env vars. Fixed `bg-muted/40` and `border-primary/30`
+(gotcha 4). Audited: no function-style Pressables, no direct lucide imports, no purchase/pricing
+links; the two `onPress={() => {}}` are sheet tap-swallowers. Messages' header actions are already
+hidden when SMS isn't set up. Flagged the "Star Wars" notification sounds as an IP rejection risk;
+the user chose to keep them. Typecheck clean. Not built or device-tested.
+The user then asked for the reviewer secret to go into eas.json too (preview + production); done, and FEAT-06 §2, env.ts and HANDOVER updated to match.

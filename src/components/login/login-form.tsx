@@ -7,7 +7,12 @@ import { AUTH } from "@/components/login/auth-palette";
 import { AuthButton } from "@/components/login/auth-button";
 import { EmailField } from "@/components/login/email-field";
 import { FadeIn } from "@/components/login/fade-in";
+import { reviewerLogin } from "@/api/account.api";
+import { REVIEW_EMAIL, REVIEW_LOGIN_ENABLED } from "@/constants/env";
+import { ApiError } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
+import { storeSessionCookie } from "@/lib/session-cookie";
+import { useSession } from "@/providers/session-provider";
 import { ArrowLeft, Check, MailOpen, RefreshCw, ShieldCheck } from "@/lib/icons";
 import { signInSchema } from "@/schemas/auth.schema";
 import type { SignInStep, SignInValues } from "@/types/auth.types";
@@ -66,6 +71,7 @@ export type LoginFormState = {
 };
 
 export function useLoginForm() {
+  const { refetch } = useSession();
   const [step, setStep] = React.useState<SignInStep>("email");
   const [sentTo, setSentTo] = React.useState("");
   const [formError, setFormError] = React.useState<string | null>(null);
@@ -93,6 +99,23 @@ export function useLoginForm() {
 
   const sendLink = React.useCallback(async (email: string) => {
     setFormError(null);
+
+    // App Store / Play reviewer: they can't read the email, so this one
+    // allowlisted address signs straight in (docs/features/
+    // FEAT-06-ACCOUNT-AND-REVIEW.md). Normal builds leave REVIEW_* unset.
+    if (REVIEW_LOGIN_ENABLED && email === REVIEW_EMAIL) {
+      try {
+        await storeSessionCookie(await reviewerLogin(email));
+      } catch (err) {
+        if (err instanceof ApiError && err.status === 404) {
+          throw new Error("Reviewer sign-in is turned off on the server.");
+        }
+        throw err;
+      }
+      // The root guard swaps to the app once the session loads.
+      await refetch();
+      return;
+    }
 
     const { error } = await authClient.signIn.magicLink({
       email,
@@ -134,7 +157,7 @@ export function useLoginForm() {
     setSentTo(email);
     setCooldown(RESEND_COOLDOWN_SECONDS);
     setStep("sent");
-  }, []);
+  }, [refetch]);
 
   const onSubmit = handleSubmit(async (values) => {
     try {

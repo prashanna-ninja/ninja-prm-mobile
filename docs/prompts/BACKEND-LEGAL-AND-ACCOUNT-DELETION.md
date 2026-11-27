@@ -24,7 +24,7 @@ Play Console.
 | Support URL | `https://www.ninjaprm.com.au/support` |
 | Privacy email | `privacy@ninjaprm.com.au` |
 | Support email | `support@ninjaprm.com.au` |
-| Reviewer account | `applereview@adviceninja.com.au` |
+| Reviewer account | `reviewer@adviceninja.com.au` |
 | Governing law | Queensland, Australia |
 | Effective date | 27 November 2026 |
 
@@ -243,7 +243,7 @@ you can't see it. In short:
   as optional.
 
 **Reviewer account seed:** add `scripts/seed-reviewer.ts`. It must be idempotent and refuse to run
-unless `REVIEW_EMAIL` is set. It creates or updates the user `applereview@adviceninja.com.au`
+unless `REVIEW_EMAIL` is set. It creates or updates the user `reviewer@adviceninja.com.au`
 (name "App Review", timezone `Australia/Brisbane`, `onboardingCompleted: true`,
 `subscriptionStatus: ACTIVE`, role `USER`), then seeds it so that every mobile tab has data:
 
@@ -717,7 +717,7 @@ Advice Ninja Pty Ltd · ABN 18 645 405 438 · Level 3, 54 Jephson Street, Toowon
 ### In the backend (Vercel, production)
 
 - [ ] Merge the PR, then check the five public URLs return 200 in a private window.
-- [ ] Set `REVIEW_LOGIN_ENABLED=true`, `REVIEW_EMAIL=applereview@adviceninja.com.au`,
+- [ ] Set `REVIEW_LOGIN_ENABLED=true`, `REVIEW_EMAIL=reviewer@adviceninja.com.au`,
       `REVIEW_LOGIN_SECRET=<output of: openssl rand -hex 32>`. The same secret goes into the mobile
       `eas.json` production env, so the secret stays out of this doc and out of git history.
 - [ ] Run `scripts/seed-reviewer.ts` against production once.
@@ -745,10 +745,10 @@ Advice Ninja Pty Ltd · ABN 18 645 405 438 · Level 3, 54 Jephson Street, Toowon
       (§13 includes Apple's required terms).
 - [ ] **App Privacy (nutrition label):**
       Contact Info (name, email, phone number), User Content (emails or text messages, audio data,
-      other user content), Identifiers (user ID, device ID for push), Purchases (purchase history),
+      other user content), Identifiers (user ID, device ID for push). No Purchases: the app sells nothing.
       all **Linked to the user**, purpose **App Functionality** only, **not used for tracking**.
       Data used to track you: **none**.
-- [ ] **Sign-in information:** `applereview@adviceninja.com.au`, no password, with a note that
+- [ ] **Sign-in information:** `reviewer@adviceninja.com.au`, no password, with a note that
       entering it and tapping the sign-in button signs straight in, with no email step.
 - [ ] **Review notes:** say what the app is (a personal relationship manager sold as a subscription
       on the web), that the subscription is bought on the web and the app has no purchases, where

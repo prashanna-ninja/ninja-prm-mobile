@@ -54,7 +54,7 @@ export function LibraryCard({ stats }: { stats: RecordingStats }) {
         );
       })}
 
-      <View className="border-t border-border bg-muted/40 px-4 py-2.5">
+      <View className="border-t border-border bg-muted px-4 py-2.5">
         <Text className="font-sans text-xs text-muted-foreground">
           {pluralize(stats.total ?? 0, "recording")}
           {stats.totalDurationSec

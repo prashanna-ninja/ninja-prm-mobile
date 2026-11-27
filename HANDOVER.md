@@ -4,45 +4,42 @@ A React Native + Expo app for **Ninja PRM**. It reuses the existing Next.js PRM 
 (`ref/prm`) — same database, same Better Auth session, same API. This doc is the single entry
 point: **what exists, how to run it, what to watch out for, and what to do next.**
 
-> ## Status — 2026-11-27 (end of session 13)
+> ## Status — 2026-11-27 (session 14)
 >
-> **Everything is on `feat/save`** (pushed). It contains `main`, `feat/tasks`, `feat/messages`,
-> `feat/push`, `feat/push-sound` and `new-feature`, so **one PR, `feat/save` → `main`, merges all
-> of it** (18 commits ahead of `main`). **OTA is not set up** (no `expo-updates`): every app change
-> below needs a new build to reach phones.
+> **Everything is on `feat/save`**, which contains every other branch, so **one PR, `feat/save` →
+> `main`, merges all of it**. Session 14's app changes are **not committed yet** (see below).
+> **OTA is not set up** (no `expo-updates`): every app change needs a new build.
 >
-> **Backend (`../ninja_prm`, `main` at fe78837, mirrored in `ref/prm`):** live: push, push sounds
-> (§14), `/feed` (§13, **the app doesn't use it yet**), custom relationship types (§16), shared
-> CrazyTel numbers fix (§15, PR #12), **hidden-line threads fix (§17, PR #14)**.
+> **Backend (`../ninja_prm`):** live: push, push sounds (§14), `/feed` (§13, **the app doesn't use
+> it yet**), custom relationship types (§16), shared CrazyTel numbers (§15), hidden-line threads
+> (§17, PR #14, **deployed and checked on George Collie 2026-11-27**). **§18 (privacy, terms,
+> account deletion, reviewer login)** is built on `feat/legal-and-deletion`, reviewed OK, and the
+> user is deploying it; the reviewer account `reviewer@adviceninja.com.au` is seeded.
 >
-> ### What changed this session (all untested on a device)
+> ### What changed this session (FEAT-06, untested on a device)
 >
-> - **Edit contact + tags** (FEAT-02 §2 Edit): multiple phones, tag picker, create tag.
-> - **Message drafts** (FEAT-04 Drafts): saved per thread, "Draft:" in the inbox, cleared on
->   send and sign-out.
-> - **Thread Back** (FEAT-04 Back): pops instead of stacking inboxes; `popToTopOnBlur` on tabs.
-> - **Back after a notification tap** (4517e86): the push opened the thread with no inbox under
->   it, so Back went Home and the Messages tab kept reopening the thread. Fixed with `withAnchor`
->   on cross-tab pushes and a per-stack depth check on Back.
-> - **Custom relationship types** (FEAT-02 §2 Relationship): picker, "+ New type", list filter,
->   "Already in your contacts" alert.
-> - **"No text box" for a contact** (FEAT-04 "No composer"): data, not the device. Old texts
->   all on a number the client (Ben) turned off → the server sent `thread: null`. Fixed on the
->   backend (§17, PR #14). **No app change.**
+> - **Settings → Help & legal:** Support, Privacy Policy, Terms of Service (in-app browser sheet).
+> - **Settings → Delete account:** two confirmations → `DELETE /api/v1/me` → local sign-out.
+> - **Sign-in footer:** Terms/Privacy links, replacing the untrue "Invite-only access" line.
+> - **Reviewer bypass** on the login form. The email **and secret** are in `eas.json`
+>   (preview/production), at the user's request. Rotate them after approval.
+> - Two alpha-on-token classes fixed (gotcha 4): `library-card`, `stat-card`.
+> - Store copy (review notes, App Privacy, Data safety, URLs) is in
+>   `docs/features/FEAT-06-ACCOUNT-AND-REVIEW.md`.
+> - **Star Wars notification sounds kept** at the user's call. A known IP rejection risk; the
+>   fallback is in FEAT-06 §6.
 >
 > ### What to do next — in order
 >
-> 1. **Confirm §17 is deployed and works.** On your own account turn off TAG Helpline
->    (leave "remove history" unticked) → open George Collie in the app and on the web →
->    composer shows → turn it back on. Then ask Ben to try.
-> 2. **New build + device tests**, both platforms: FEAT-02 §2 (edit contact, tags, relationship
->    types), FEAT-04 §5 (drafts, Back, notification → Back → inbox, tab → list), FEAT-05 §4.
->    iOS push: check the APNs key in `eas credentials -p ios`.
+> 1. **Deploy §18**, set `REVIEW_LOGIN_ENABLED=true` on Vercel, create `privacy@` and
+>    `support@ninjaprm.com.au`.
+> 2. **Production build, both platforms** → TestFlight + Play internal testing. Run FEAT-06 §7
+>    plus the older device tests: FEAT-02 §2, FEAT-04 §5, FEAT-05 §4. iOS push: check the APNs
+>    key in `eas credentials -p ios`.
 > 3. **PR `feat/save` → `main`** once the tests pass.
-> 4. **App side of `/feed`** (BACKEND-CHANGES §13): open with `?limit=50&includeThread=1`, poll
->    `?changedSince=<cursor>`, merge by id, load older on scroll, re-open on `reset`, 404 →
->    fall back to `…/messages`. Keep the optimistic-send matching in `[threadId].tsx` working.
-> 5. **Verify §15:** all three accounts on CrazyTel 570365 get SMS pushes instantly.
+> 4. **Submit** with the FEAT-06 §4/§5 copy. After approval: `REVIEW_LOGIN_ENABLED=false`, rotate
+>    the secret.
+> 5. **App side of `/feed`** (BACKEND-CHANGES §13).
 >
 > ### Loose ends (not started — each needs the user's go-ahead)
 >
@@ -82,7 +79,7 @@ Paste this in verbatim:
 
 ```
 Read CLAUDE.md and HANDOVER.md (the status block at the top is current as of
-2026-11-27, end of session 13). Ninja PRM Mobile has Recordings, Contacts,
+2026-11-27, session 14). Ninja PRM Mobile has Recordings, Contacts,
 Tasks, Messages (CrazyTel SMS) and push notifications. Everything is on
 feat/save (pushed), which contains every other branch; one PR feat/save ->
 main merges it all. OTA isn't set up, so app changes need a new build.
