@@ -23,6 +23,15 @@ export const REVIEW_EMAIL = (process.env.EXPO_PUBLIC_REVIEW_EMAIL ?? "").trim().
 export const REVIEW_LOGIN_SECRET = process.env.EXPO_PUBLIC_REVIEW_LOGIN_SECRET ?? "";
 export const REVIEW_LOGIN_ENABLED = !!REVIEW_EMAIL && !!REVIEW_LOGIN_SECRET;
 
+if (__DEV__) {
+  // One line in the Metro log answers "why did the reviewer get a magic link?":
+  // these are inlined when the bundle is built, so a stale bundle or a
+  // missing EXPO_PUBLIC_ prefix shows up here as `reviewer=off`.
+  console.log(
+    `[env] api=${API_BASE_URL || "(unset)"} reviewer=${REVIEW_LOGIN_ENABLED ? `on (${REVIEW_EMAIL})` : "off"}`,
+  );
+}
+
 if (!API_BASE_URL) {
   console.warn(
     "[env] EXPO_PUBLIC_API_BASE_URL is not set. Copy .env.example to .env and " +

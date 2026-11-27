@@ -14,7 +14,9 @@
         "simulator": false
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://www.ninjaprm.com.au"
+        "EXPO_PUBLIC_API_BASE_URL": "https://www.ninjaprm.com.au",
+        "EXPO_PUBLIC_REVIEW_EMAIL": "reviewer@adviceninja.com.au",
+        "EXPO_PUBLIC_REVIEW_LOGIN_SECRET": "cf2a8230dc9eacbbc6a49dd0ddc604f2"
       }
     },
     "preview": {
