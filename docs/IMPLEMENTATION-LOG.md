@@ -885,3 +885,21 @@ the user's request; the user merged it as PR #14 (fe78837). Bumped `ref/prm` to 
 brought BACKEND-CHANGES statuses up to date: §13 `/feed` live (app not switched), §14 sounds
 live, §15 merged, §17 merged. The secret files (`crazytel-key.txt`, `ninja_prm/.env.dbcheck`)
 are confirmed deleted. Session wrapped; HANDOVER rewritten.
+
+---
+
+## 2026-11-27 — Session 14: §17 confirmed; legal + deletion prompt (BACKEND-CHANGES §18)
+
+The user confirmed PR #14 is deployed and the George Collie / TAG Helpline check passed. Committed
+the session-13 docs (0cb8f7d).
+
+Wrote `docs/prompts/BACKEND-LEGAL-AND-ACCOUNT-DELETION.md` for App Store / Play review: full
+Privacy Policy and Terms (no placeholders), Support page, account deletion (API
+`DELETE /api/v1/me` + public web page `/account/delete`), reviewer login, and an owner's
+checklist for Vercel, App Store Connect and Play Console. Facts came from `ref/prm`: magic link
+plus Google/LinkedIn sign-in (Microsoft is connect-only), Stripe 15-day trial, Cloudflare R2
+storage, Groq for transcription and summaries (AI disclosure), Upstash, Expo push, CrazyTel, and
+the Plaud/Granola/Fireflies/Fieldy/Google/Microsoft/Apple Calendar integrations. Nearly every
+model cascades from `User`. The legal entity, ABN/ACN and address come from
+`../ninja_crm/docs/PRIVACY-POLICY.md` (same company); `ref/prm` has none. The `privacy@` and
+`support@ninjaprm.com.au` mailboxes are new and must be created before submission.

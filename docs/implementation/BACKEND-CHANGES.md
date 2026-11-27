@@ -459,3 +459,20 @@ backend fix covers the app and the web.
 **Not done (web only, optional):** reloading the browser, or Back/Forward, onto one of these
 threads leaves the web's conversation pane empty (the page only shows threads from the inbox
 list on load). A few lines in `messages-page-client.tsx` using `getSmsThreadRow`. Not requested.
+
+## 18. Privacy Policy, Terms, account deletion, reviewer login (requested 2026-11-27)
+
+**Status:** **prompt written, not started.** Prompt: `docs/prompts/BACKEND-LEGAL-AND-ACCOUNT-DELETION.md`.
+
+**Why:** App Store / Play review. The web footer and sign-in screen link "Privacy" and "Terms" to
+`/about`; there's no deletion endpoint; sign-in is magic-link only, so a reviewer can't get in.
+
+**Ask:** public `/privacy`, `/terms`, `/support` (full text in the prompt, Advice Ninja Pty Ltd,
+ABN 18 645 405 438, Level 3, 54 Jephson Street, Toowong QLD 4066); `deleteUserAccount()` (cancel
+Stripe, revoke Google, delete rows via cascades, purge R2, confirmation email; refuses
+ADMIN/PLATFORM_ADMIN and `SMS_DEFAULT_USER_ID`); `DELETE /api/v1/me`; public
+`/account/delete` + `/account/deleted`; `POST /api/reviewer-login` copied from Ninja CRM; a seed
+script for `applereview@adviceninja.com.au`.
+
+**App side (after it ships):** Settings rows for Privacy, Terms and Delete account; reviewer
+bypass on the login form; Terms/Privacy links on sign-in. Needs a new build.
