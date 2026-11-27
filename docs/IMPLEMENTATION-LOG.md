@@ -862,3 +862,26 @@ Fix: `{ withAnchor: true }` on the cross-tab pushes (`lib/push-links.ts` SMS, co
 contact → task / new task). The thread's Back now checks this stack's own depth and replaces with
 `/messages` when the thread is alone. Typecheck clean; needs a new build and a device check
 (FEAT-04 §5).
+
+---
+
+## 2026-11-20 — No composer for some contacts (BACKEND-CHANGES §17)
+
+Client report (iPhone 18 Pro): "New message" to a contact opened a thread with no composer. Not
+the device: the header had no call button either, so `thread` was null. A read-only production
+check (approved by the user) showed the contact's conversation held 3 old OUTBOUND texts, all on a
+number the client has turned off (5 of 19 numbers on). The inbox rule hides a conversation with
+texts but none on a synced number, so the messages route returned `thread: null`. The user's own
+account has that number on, which is why their test worked. The web has the same bug. Wrote
+`docs/prompts/BACKEND-HIDDEN-LINE-THREADS.md`; no app change. Workaround until it ships: turn
+that number on for the client.
+
+Later 2026-11-20 → 2026-11-27: the backend session built §17 on `sms-open-hidden-threads`. It
+corrected two mistakes in the prompt (the `keys[0]` fallback already is the default line; the web
+inbox refreshes every 15s, not 2 min), and the prompt was fixed. I reviewed the diff (OK):
+`loadThreadRow({ includeHidden })`, the messages route no longer builds the whole inbox,
+`getSmsThreadRow` action, web pins the opened row while selected. Committed ebc02bc and pushed at
+the user's request; the user merged it as PR #14 (fe78837). Bumped `ref/prm` to fe78837. Also
+brought BACKEND-CHANGES statuses up to date: §13 `/feed` live (app not switched), §14 sounds
+live, §15 merged, §17 merged. The secret files (`crazytel-key.txt`, `ninja_prm/.env.dbcheck`)
+are confirmed deleted. Session wrapped; HANDOVER rewritten.

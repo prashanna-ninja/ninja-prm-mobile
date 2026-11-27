@@ -4,87 +4,68 @@ A React Native + Expo app for **Ninja PRM**. It reuses the existing Next.js PRM 
 (`ref/prm`) — same database, same Better Auth session, same API. This doc is the single entry
 point: **what exists, how to run it, what to watch out for, and what to do next.**
 
-> ## Status — 2026-11-01 (end of session 10)
+> ## Status — 2026-11-27 (end of session 13)
 >
-> **Everything is on `feat/push`** (pushed, in sync with origin). It contains `main`,
-> `feat/tasks` and `feat/messages`, so **one PR, `feat/push` → `main`, merges all of it.**
-> Working tree: clean apart from this session's docs (uncommitted) and an untracked
-> `src/assets/notification-sounds/` the user added (see "Loose ends").
+> **Everything is on `feat/save`** (pushed). It contains `main`, `feat/tasks`, `feat/messages`,
+> `feat/push`, `feat/push-sound` and `new-feature`, so **one PR, `feat/save` → `main`, merges all
+> of it** (18 commits ahead of `main`). **OTA is not set up** (no `expo-updates`): every app change
+> below needs a new build to reach phones.
 >
-> **Live and working:** Messages (FEAT-04) and push notifications (FEAT-05) on **Android** — the
-> user confirmed push arrives. Contact tags show on every contact list/picker and the contact
-> detail (98340e9). Messages freshness (30b833c): refetch on return to the app, push tap
-> invalidates, thread poll 10s live / 60s quiet, inbox poll 30s while on screen, spinner only on a
-> real pull. **The user is trying it with the client** — ask how it went.
+> **Backend (`../ninja_prm`, `main` at fe78837, mirrored in `ref/prm`):** live: push, push sounds
+> (§14), `/feed` (§13, **the app doesn't use it yet**), custom relationship types (§16), shared
+> CrazyTel numbers fix (§15, PR #12), **hidden-line threads fix (§17, PR #14)**.
 >
-> **Measured 2026-10-30:** every request costs ~0.45s before any DB work (functions in Vercel
-> `iad1`, US East). Opening/polling a thread re-downloads the whole conversation (biggest:
-> 157 KB). Full table in IMPLEMENTATION-LOG 2026-11-01.
+> ### What changed this session (all untested on a device)
+>
+> - **Edit contact + tags** (FEAT-02 §2 Edit): multiple phones, tag picker, create tag.
+> - **Message drafts** (FEAT-04 Drafts): saved per thread, "Draft:" in the inbox, cleared on
+>   send and sign-out.
+> - **Thread Back** (FEAT-04 Back): pops instead of stacking inboxes; `popToTopOnBlur` on tabs.
+> - **Back after a notification tap** (4517e86): the push opened the thread with no inbox under
+>   it, so Back went Home and the Messages tab kept reopening the thread. Fixed with `withAnchor`
+>   on cross-tab pushes and a per-stack depth check on Back.
+> - **Custom relationship types** (FEAT-02 §2 Relationship): picker, "+ New type", list filter,
+>   "Already in your contacts" alert.
+> - **"No text box" for a contact** (FEAT-04 "No composer"): data, not the device. Old texts
+>   all on a number the client (Ben) turned off → the server sent `thread: null`. Fixed on the
+>   backend (§17, PR #14). **No app change.**
 >
 > ### What to do next — in order
 >
-> 000000. **Relationship types (2026-11-16) — done, untested.** Backend §16 deployed. App:
->         custom-type picker + "New type" in the contact form, custom types and "No
->         relationship" in the list filter, merged-contact alert (FEAT-02 §2 Relationship).
->         Test: create a type in the app → appears on the web; pick None → no badge; switch a
->         custom-typed contact to Client → the web shows Client.
-> 00000. **Thread Back flicker (2026-11-10) — fixed, untested.** Back popped nothing and
->        stacked inboxes (`replace("/messages")`); now `router.back()`. Test on the client's
->        phone: open/close several threads, then swipe back / Android back from the inbox; it
->        should leave Messages at once. Tasks/Recordings/Contacts detail still use the old
->        `replace` pattern (IMPLEMENTATION-LOG 2026-11-10).
->        Also **tab press → main page** (`popToTopOnBlur`, 2026-11-11): open a thread / task /
->        contact, switch tab, tap back to it → its list, not the detail. Check contact → Text →
->        thread → Back still lands on the contact.
-> 0000. **Edit contact + tags (2026-11-08) — code done, untested.** JS-only, no backend change
->       (FEAT-02 §2 Edit). Ships with the next build: **OTA is not set up** (no `expo-updates`).
->       Test: edit a contact with 2+ numbers and check neither is lost; add/remove tags; create
->       a tag; save with no change is disabled; Messages thread title updates after a rename.
->       Also **message drafts** (FEAT-04 §2 Drafts): type, go back → "Draft:" in the inbox;
->       reopen → text is there; kill the app → still there; send → gone; sign out → gone.
-> 000. **Late / missing SMS pushes (2026-11-04).** Three PRM accounts share CrazyTel 570365 and
->      take the webhook route from each other. Backend prompt ready:
->      `docs/prompts/BACKEND-SMS-SHARED-NUMBERS.md` (BACKEND-CHANGES §15). No app change.
-> 00. **Clear a thread's notifications on open (2026-11-03) — code done, untested.** JS-only (no
->     native build needed). Device checklist in FEAT-05 §4.
-> 0. **Notification sound (session 11, 2026-11-01) — app code done, untested.** Backend on
->    `ninja_prm` `push-sound` (reviewed OK). Deploy order: **`db push` the `sound` column first,
->    then deploy** (FEAT-05 §3b / BACKEND-CHANGES §14). Then a new dev build on both platforms and
->    the sound checklist in FEAT-05 §4. Star Wars sounds = internal builds only.
-> 1. **Ship the `/feed` endpoint (backend built, not deployed).** `ninja_prm` branch
->    `fast-message` (95a9df0) implements `docs/prompts/BACKEND-SMS-FEED.md`. Review it against the
->    prompt, confirm the `SmsMessage(conversationId, updatedAt)` index is in the DB (`db push` —
->    must be a single CREATE INDEX), run the prompt's Verify timings on a preview deploy, merge,
->    deploy. **Ask before touching the backend repo** (CLAUDE.md rule 10).
-> 2. **App side of `/feed`** (BACKEND-CHANGES §13): `useSmsThreadMessages` opens with
->    `?limit=50&includeThread=1`, polls `?changedSince=<cursor>` and **merges by message id**
->    (a changed row replaces the cached one; ignore changed rows older than the oldest loaded
->    one), loads older with `?before=<oldest id>` at the top of the inverted list, re-opens on
->    `reset: true`, and **falls back to `…/messages` on a 404** (an old backend). Keep the
->    optimistic-send matching in `[threadId].tsx` working — it reads the message list.
-> 3. **iOS push on a device** — new iOS dev build; check the APNs key is attached in
->    `eas credentials -p ios`; run FEAT-05 §4.
-> 4. **Device-test and merge** — FEAT-03 §4 (Tasks), FEAT-04 §5 (Messages), then PR
->    `feat/push` → `main`.
-> 5. **If it's still slow after /feed:** find where the database is hosted. Move functions to
->    Sydney **only together with** the database. App-side options: show the pushed text in the
->    thread instantly from the notification; persist the query cache to disk (needs a storage
->    package + native build).
+> 1. **Confirm §17 is deployed and works.** On your own account turn off TAG Helpline
+>    (leave "remove history" unticked) → open George Collie in the app and on the web →
+>    composer shows → turn it back on. Then ask Ben to try.
+> 2. **New build + device tests**, both platforms: FEAT-02 §2 (edit contact, tags, relationship
+>    types), FEAT-04 §5 (drafts, Back, notification → Back → inbox, tab → list), FEAT-05 §4.
+>    iOS push: check the APNs key in `eas credentials -p ios`.
+> 3. **PR `feat/save` → `main`** once the tests pass.
+> 4. **App side of `/feed`** (BACKEND-CHANGES §13): open with `?limit=50&includeThread=1`, poll
+>    `?changedSince=<cursor>`, merge by id, load older on scroll, re-open on `reset`, 404 →
+>    fall back to `…/messages`. Keep the optimistic-send matching in `[threadId].tsx` working.
+> 5. **Verify §15:** all three accounts on CrazyTel 570365 get SMS pushes instantly.
 >
 > ### Loose ends (not started — each needs the user's go-ahead)
 >
-> - **Push backend follow-ups:** add `drainPushOutbox()` to the hourly cron (stranded rows wait
->   for the next push today); tasks push skips the subscription check the digest email does.
-> - **Tags on Messages thread rows/header** need the backend to add `tags` to the thread's
->   `contact` (`{id,name,image}` today).
-> - **Older, still open:** Android **preview** build post-splash crash fix unverified
->   (`eas build -p android --profile preview`); assign a recording to a contact is blocked on the
->   backend (`docs/prompts/BACKEND-ASSIGN-RECORDING-CONTACT.md`).
+> - **OTA updates** (`expo-updates` + channels): deferred by the user.
+> - **Same Back fix for Tasks / Recordings / Contacts detail** (still `replace` to the list).
+> - **Default messaging app on iOS** (messaging entitlement, iOS 18.2+, `sms:` links): explained,
+>   waiting on a decision.
+> - **"Create task" from a recording's action items** (backend stopped auto-creating tasks).
+> - **Web-only:** reloading the browser onto a hidden-line thread leaves the pane empty (§17 note).
+> - **Ops:** set `APP_URL=https://www.ninjaprm.com.au` in Vercel; rotate the Ninja CRM webhook
+>   secret that leaked in script output. (`crazytel-key.txt` and `.env.dbcheck` are deleted.)
+> - **Push backend follow-ups:** `drainPushOutbox()` in the hourly cron; tasks push skips the
+>   subscription check.
+> - **Tags on Messages thread rows/header** need `tags` on the thread's `contact` (backend).
+> - **Older:** Android preview build post-splash crash fix unverified; assign a recording to a
+>   contact is blocked on the backend (`docs/prompts/BACKEND-ASSIGN-RECORDING-CONTACT.md`).
 >
 > ### Don't
 >
 > - **Don't run `npm run lint`.** No ESLint is configured, so `expo lint` installs one and
->   rewrites `package-lock.json` (it did in session 7).
+>   rewrites `package-lock.json`.
+> - **Don't change the backend repo without asking** (CLAUDE.md rule 10). Production DB queries
+>   only with the user's OK, read-only, credentials from a file the user deletes afterwards.
 >
 > ### Known, unfixed (backend)
 >
@@ -101,25 +82,29 @@ Paste this in verbatim:
 
 ```
 Read CLAUDE.md and HANDOVER.md (the status block at the top is current as of
-2026-11-01, end of session 10). Ninja PRM Mobile now has Recordings, Contacts,
-Tasks, Messages (CrazyTel SMS) and push notifications; push works on Android.
-Everything is on feat/push, which contains main, feat/tasks and feat/messages.
+2026-11-27, end of session 13). Ninja PRM Mobile has Recordings, Contacts,
+Tasks, Messages (CrazyTel SMS) and push notifications. Everything is on
+feat/save (pushed), which contains every other branch; one PR feat/save ->
+main merges it all. OTA isn't set up, so app changes need a new build.
 
-First ask me how the Messages freshness changes (commit 30b833c) went with the
-client. Then, in priority order:
+Last session: edit contact + tags, message drafts, thread Back fixes
+(including Back after a notification tap), custom relationship types, and a
+backend fix (BACKEND-CHANGES §17, PR #14) for "no text box" on contacts whose
+old texts are all on a turned-off number. None of it is device-tested yet.
 
-1. The backend /feed endpoint is built on ../ninja_prm branch `fast-message`
-   (95a9df0) but not deployed. Review it against
-   docs/prompts/BACKEND-SMS-FEED.md and tell me what you'd check before I
-   deploy it. Ask before changing anything in the backend repo.
-2. Once it's deployed: switch useSmsThreadMessages to /feed (open latest 50,
-   poll changedSince and merge by id, load older on scroll, 404 fallback to
-   …/messages). Plan in docs/implementation/BACKEND-CHANGES.md section 13.
-3. iOS push test, device checklists, then one PR feat/push -> main.
+First ask me whether PR #14 is deployed and whether the George Collie /
+TAG Helpline check worked. Then, in priority order:
+
+1. Help me run the device tests (FEAT-02 §2, FEAT-04 §5, FEAT-05 §4) on a
+   new build, and fix what fails.
+2. PR feat/save -> main.
+3. Switch the thread screen to the /feed endpoint (already live on the
+   backend; plan in docs/implementation/BACKEND-CHANGES.md §13).
 
 Before writing any code, read CLAUDE.md's gotcha list - especially 4b
 (never give a Pressable a function style) and 4c (import icons from
-@/lib/icons). Don't run `npm run lint`.
+@/lib/icons). Don't run `npm run lint`. Ask before changing anything in
+../ninja_prm.
 
 Tell me which thread you'd start with and what the first concrete step is.
 Don't write code yet.

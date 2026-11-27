@@ -340,8 +340,9 @@ spray the phone) and an 8am tasks summary from the existing hourly cron.
 
 ## 13. SMS thread feed — latest page + changes-only polling (requested 2026-10-30)
 
-**Prompt:** [`docs/prompts/BACKEND-SMS-FEED.md`](../prompts/BACKEND-SMS-FEED.md). **Status 2026-11-01:
-built on `ninja_prm` branch `fast-message` (95a9df0, pushed), NOT merged or deployed.** Before
+**Prompt:** [`docs/prompts/BACKEND-SMS-FEED.md`](../prompts/BACKEND-SMS-FEED.md). **Status 2026-11-27:
+live** (merged to `main` as PR #10, bd9147c). **The app doesn't use it yet**: the app side below is
+still to do. Earlier note: Before
 deploying: confirm the index went in with `db push` (an index missing only makes it slower, it
 can't break anything) and run the prompt's "Verify" timings against a preview deploy.
 
@@ -359,7 +360,7 @@ older, `changedSince=<cursor>` to poll (by `updatedAt`, 5s overlap, app merges b
 
 ## 14. Per-device notification sound (requested 2026-11-01)
 
-**Status:** prompt written, not started. `docs/prompts/BACKEND-PUSH-SOUND.md` → `ninja_prm`
+**Status:** **live** (user confirmed the sounds work). `docs/prompts/BACKEND-PUSH-SOUND.md` → `ninja_prm`
 branch `push-sound` (off `main`, independent of `fast-message`).
 
 The user wants one selectable notification sound for all pushes, mainly for iOS. A closed app
@@ -383,7 +384,8 @@ sounds (R2-D2, lightsaber) are Lucasfilm's — **internal builds only** (user's 
 
 ## 15. CrazyTel numbers shared by several PRM accounts (requested 2026-11-04)
 
-**Status:** prompt written, not started. `docs/prompts/BACKEND-SMS-SHARED-NUMBERS.md` →
+**Status:** **merged to `main`** (PR #12, acba833). Still to verify after deploy: all three
+accounts get SMS pushes instantly. `docs/prompts/BACKEND-SMS-SHARED-NUMBERS.md` →
 `ninja_prm` branch `sms-shared-numbers` (off `main`). No schema change. No app change.
 
 **Symptom:** pushes for texts arrived ~10 min late (when the app was opened) or not at all, for
@@ -431,3 +433,29 @@ web actions; null = none, not OTHER); list filter takes `none` / `label:<id>`; n
 
 **App side:** done 2026-11-16: null-safe badge, None option, label picker (list + create) in
 the contact form, `none` / custom types in the list filter (FEAT-02 §2 Relationship).
+
+---
+
+## 17. Open a conversation whose texts are all on turned-off numbers (requested 2026-11-20)
+
+**Status:** **merged to `main`** (PR #14, fe78837; reviewed OK 2026-11-20, commit ebc02bc). Not
+yet verified on a device. Prompt: `docs/prompts/BACKEND-HIDDEN-LINE-THREADS.md`.
+
+**Why:** a client couldn't text a contact from the app: the thread opened with no composer.
+`GET /api/v1/sms/threads/:id/messages` returned `thread: null`, because the inbox only lists a
+conversation that has a text on a synced number or no texts at all, and this one held 3 old texts
+on a number the user has turned off (confirmed read-only in production, 2026-11-20). The web
+has the same bug ("Could not open conversation" on **+**). It's caused by the account's data, not
+the phone: another account with that number turned on works.
+
+**Ask:** when a thread is opened by id (messages route, feed `includeThread`, web selection),
+return its row even if every text is on a turned-off number, replying from the default synced
+line. The inbox list and search don't change. No schema change.
+
+**App side:** nothing to change. The composer appears once `thread` comes back. The app could
+show the composer even when `thread` is null as a fallback, but that wasn't done because the
+backend fix covers the app and the web.
+
+**Not done (web only, optional):** reloading the browser, or Back/Forward, onto one of these
+threads leaves the web's conversation pane empty (the page only shows threads from the inbox
+list on load). A few lines in `messages-page-client.tsx` using `getSmsThreadRow`. Not requested.

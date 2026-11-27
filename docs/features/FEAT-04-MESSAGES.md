@@ -175,6 +175,22 @@ would only have got more common.
       the **inbox**; the Messages tab then shows the inbox, not the thread.
 - [ ] On device: Settings gear on Home → Settings → back; theme still switches.
 
+### No composer = `thread` is null (2026-11-20)
+
+The thread screen draws the composer (and the call button) only when the messages response has a
+`thread`. If a client reports "no text box", look at the header: no call button means the server
+sent `thread: null`, so the cause is in the data or the backend, not the device. The case found
+2026-11-20: a conversation whose old texts were **all on numbers the user turned off** (the
+inbox hides it). Fixed on the backend (BACKEND-CHANGES §17, PR #14): a directly opened thread now
+always gets a row and replies from the default line. Its old texts stay hidden.
+
+To reproduce it on your own account, turn off a number that has texts with some contact (on the
+web, leaving "remove history" unticked), then open that contact's thread. Turning a number off
+also hands its incoming texts to another account using it, so turn it back on afterwards.
+
+- [ ] On device, after PR #14 is deployed: contact whose texts are all on a turned-off number →
+      New message → composer shows; send → the thread appears in the inbox.
+
 ## 6. Known gaps
 
 - **No push notifications** for incoming texts — needs Expo push tokens stored server-side and a
