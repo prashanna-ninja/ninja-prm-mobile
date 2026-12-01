@@ -68,6 +68,10 @@ Windows can't compile Swift, so every round is an EAS build:
 eas build --profile development --platform ios
 ```
 
+**Version:** `app.json` is `1.1.0` on this branch (1.0.0 is the review build). The widget copies
+the app's version and EAS build number at prebuild (`syncMarketingVersions` in apple-targets), so
+only `app.json` ever needs bumping.
+
 The first build asks EAS to register the `com.adviceninja.ninjaprm.widget` App ID and the App
 Group, and makes provisioning profiles for both targets. Answer yes. Swift errors show up in the
 EAS build log ("Run fastlane" step).

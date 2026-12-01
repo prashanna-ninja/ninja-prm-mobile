@@ -2,7 +2,7 @@
   "expo": {
     "name": "Ninja PRM",
     "slug": "ninja-prm-mobile",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "scheme": "ninjaprm",
     "userInterfaceStyle": "automatic",
