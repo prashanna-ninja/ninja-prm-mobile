@@ -4,6 +4,19 @@ A React Native + Expo app for **Ninja PRM**. It reuses the existing Next.js PRM 
 (`ref/prm`) — same database, same Better Auth session, same API. This doc is the single entry
 point: **what exists, how to run it, what to watch out for, and what to do next.**
 
+> ## Status — 2026-12-01 (session 15)
+>
+> **Current branch: `feat/widgets`** (from `linkto`, which is `feat/save` + SMS links). The
+> **review build should come from `linkto`/`feat/save`, not this branch**: the widget adds an iOS
+> target and entitlements, so it ships in 1.1, after approval.
+>
+> **Session 15:** tappable emails / numbers / links in SMS bubbles (committed on `linkto`), then
+> **FEAT-07, the iOS Tasks widget** (`docs/features/FEAT-07-WIDGETS.md`): lock + home screen,
+> tap the circle to complete. **Not compiled yet** — next step is
+> `eas build --profile development --platform ios` and fixing any Swift errors from the log,
+> then the device checklist in FEAT-07 §4. Instant updates via silent push (FEAT-07 §5) need a
+> backend change in `../ninja_prm` — ask first.
+>
 > ## Status — 2026-11-27 (session 14)
 >
 > **Everything is on `feat/save`**, which contains every other branch, so **one PR, `feat/save` →

@@ -936,3 +936,26 @@ and IARC ratings, screenshots, Play's 12-tester rule for personal accounts, and 
 playbook. Feature claims in the description were checked against the code. Production was
 verified via the API: legal pages 200, reviewer login OK, reviewer data 10 contacts / 8 tasks /
 6 recordings.
+
+## 2026-12-01 — Session 15: SMS links, iOS Tasks widget (FEAT-07)
+
+Messages: emails, phone numbers and web links inside an SMS bubble are now underlined and tappable
+(`src/lib/linkify.ts` + `components/ui/linkified-text.tsx`, used only by `message-bubble.tsx`; on
+the orange outbound bubble the link keeps the white text colour). The detector skips times
+(`10.30-11.45`), dates, year ranges, short codes and amounts, and needs 8–15 digits for a phone.
+A wider rollout (recordings, tasks, contacts) was built and then reverted at the user's request.
+Also fixed: contact rows / task related contacts / contact picker showed the raw `["0403…"]`
+phone list when a contact had no email. The user committed this as `linkto` (7878c88).
+
+Then, on `feat/widgets` (from `linkto`), FEAT-07, the iOS Tasks widget, at the user's request
+(seventh scope widening). `@bacons/apple-targets` 5.0.0 adds the widget extension
+(`targets/widget`, SwiftUI, iOS 17) at prebuild. The widget fetches `/api/v1/tasks` itself with a
+**copy** of the session cookie in a shared keychain group, and ticks tasks via an App Intent
+(`PATCH status`). The app mirrors the cookie on session change and on going to the background,
+reloads the widget after every task mutation, and clears it on sign-out. `app.json`:
+`appleTeamId VRZZL5VA62`, App Group `group.com.adviceninja.ninjaprm`, `keychain-access-groups`
+(app's default group listed first so existing keychain items are unaffected). `expo config
+--type introspect` confirms EAS will sign `com.adviceninja.ninjaprm.widget` with the same groups.
+The Swift has **not been compiled**: Windows can't prebuild iOS, so the first EAS build is the
+compile check. Typecheck clean. Instant updates via silent push need a backend change: written up
+in FEAT-07 §5, not started, waiting on the user's OK.

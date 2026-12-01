@@ -13,6 +13,16 @@
       "icon": "./src/assets/images/icon.png",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "appleTeamId": "VRZZL5VA62",
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.adviceninja.ninjaprm"
+        ],
+        "keychain-access-groups": [
+          "$(AppIdentifierPrefix)com.adviceninja.ninjaprm",
+          "$(AppIdentifierPrefix)com.adviceninja.ninjaprm.shared"
+        ]
       }
     },
     "android": {
@@ -85,7 +95,8 @@
             "./src/assets/sounds/themed_saber_on.wav"
           ]
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ],
     "experiments": {
       "typedRoutes": true,

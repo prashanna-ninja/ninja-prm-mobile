@@ -2,6 +2,7 @@ import * as React from "react";
 
 import { authClient } from "@/lib/auth-client";
 import { clearAllSmsDrafts } from "@/lib/sms-drafts";
+import { clearTasksWidget } from "@/lib/tasks-widget";
 import { queryClient } from "@/lib/query-client";
 
 type SessionUser = {
@@ -106,6 +107,8 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       queryClient.clear();
       // Same reason: unsent texts are this user's, not the next one's.
       clearAllSmsDrafts();
+      // And their tasks must leave the lock screen widget (FEAT-07).
+      void clearTasksWidget();
     }
   }, []);
 

@@ -9,6 +9,7 @@ import {
 
 import { apiFetch } from "@/lib/api-client";
 import { qk } from "@/lib/query-keys";
+import { reloadTasksWidget } from "@/lib/tasks-widget";
 import type {
   CreateTaskInput,
   Task,
@@ -66,6 +67,8 @@ export function useTask(id: string) {
 function invalidateTaskViews(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: qk.tasks.all() });
   void qc.invalidateQueries({ queryKey: qk.contacts.all() });
+  // The iOS widget refetches on its own; this just tells it to now (FEAT-07).
+  reloadTasksWidget();
 }
 
 export function useCreateTask() {
