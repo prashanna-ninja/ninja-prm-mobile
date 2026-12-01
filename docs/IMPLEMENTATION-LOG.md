@@ -923,3 +923,16 @@ links; the two `onPress={() => {}}` are sheet tap-swallowers. Messages' header a
 hidden when SMS isn't set up. Flagged the "Star Wars" notification sounds as an IP rejection risk;
 the user chose to keep them. Typecheck clean. Not built or device-tested.
 The user then asked for the reviewer secret to go into eas.json too (preview + production); done, and FEAT-06 §2, env.ts and HANDOVER updated to match.
+
+Later still — reviewer login "not working" on the phone: the app was calling the email sign-in, not
+`/api/reviewer-login`, because `.env` had `REVIEW_*` without the `EXPO_PUBLIC_` prefix (fixed), and
+the phone was running a stale bundle pointed at ngrok. Added a dev-only `[env] api=… reviewer=on|off`
+log in `constants/env.ts`, plus the reviewer values in eas.json's `development` profile.
+
+Wrote `docs/APP-STORE-SUBMISSION.md`: the full Apple + Google Play guide, built from Ninja CRM's
+approved notes (`ref/ninja-crm-mobile/docs/`) and corrected for PRM (self-serve, real deletion,
+Groq). It covers metadata, keywords (96/100), review notes, App Privacy table, Data safety, age
+and IARC ratings, screenshots, Play's 12-tester rule for personal accounts, and a rejection
+playbook. Feature claims in the description were checked against the code. Production was
+verified via the API: legal pages 200, reviewer login OK, reviewer data 10 contacts / 8 tasks /
+6 recordings.

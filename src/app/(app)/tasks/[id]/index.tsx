@@ -33,6 +33,7 @@ import {
   Trash,
 } from "@/lib/icons";
 import { DUE_COLORS, dueDay, dueState, htmlToText } from "@/lib/tasks";
+import { parseStringList } from "@/types/contact.types";
 import { REPEAT_LABELS, type RepeatInterval, type TaskStatus } from "@/types/task.types";
 
 export default function TaskDetailScreen() {
@@ -237,12 +238,12 @@ export default function TaskDetailScreen() {
                       >
                         {contact.name}
                       </Text>
-                      {contact.email || contact.phone ? (
+                      {contact.email || parseStringList(contact.phone)[0] ? (
                         <Text
                           numberOfLines={1}
                           className="font-sans text-xs text-muted-foreground"
                         >
-                          {contact.email || contact.phone}
+                          {contact.email || parseStringList(contact.phone)[0]}
                         </Text>
                       ) : null}
                     </View>

@@ -16,6 +16,7 @@ import { SearchBar } from "@/components/ui/search-bar";
 import { ErrorState } from "@/components/ui/states";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { Check, X } from "@/lib/icons";
+import { parseStringList } from "@/types/contact.types";
 import type { TaskContactRef } from "@/types/task.types";
 
 /**
@@ -152,12 +153,12 @@ export function ContactPickerSheet({
                       >
                         {item.name}
                       </Text>
-                      {item.email || item.phone ? (
+                      {item.email || parseStringList(item.phone)[0] ? (
                         <Text
                           numberOfLines={1}
                           className="font-sans text-xs text-muted-foreground"
                         >
-                          {item.email || item.phone}
+                          {item.email || parseStringList(item.phone)[0]}
                         </Text>
                       ) : null}
                       <TagBadges tags={item.tags} />

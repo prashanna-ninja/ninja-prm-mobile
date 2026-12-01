@@ -24,8 +24,8 @@ point: **what exists, how to run it, what to watch out for, and what to do next.
 > - **Reviewer bypass** on the login form. The email **and secret** are in `eas.json`
 >   (preview/production), at the user's request. Rotate them after approval.
 > - Two alpha-on-token classes fixed (gotcha 4): `library-card`, `stat-card`.
-> - Store copy (review notes, App Privacy, Data safety, URLs) is in
->   `docs/features/FEAT-06-ACCOUNT-AND-REVIEW.md`.
+> - **Full store submission guide: `docs/APP-STORE-SUBMISSION.md`** (Apple + Play, ready-to-paste
+>   copy, review notes, App Privacy, Data safety, rejection playbook).
 > - **Star Wars notification sounds kept** at the user's call. A known IP rejection risk; the
 >   fallback is in FEAT-06 §6.
 >
@@ -37,7 +37,7 @@ point: **what exists, how to run it, what to watch out for, and what to do next.
 >    plus the older device tests: FEAT-02 §2, FEAT-04 §5, FEAT-05 §4. iOS push: check the APNs
 >    key in `eas credentials -p ios`.
 > 3. **PR `feat/save` → `main`** once the tests pass.
-> 4. **Submit** with the FEAT-06 §4/§5 copy. After approval: `REVIEW_LOGIN_ENABLED=false`, rotate
+> 4. **Submit** with `docs/APP-STORE-SUBMISSION.md`. After approval: `REVIEW_LOGIN_ENABLED=false`, rotate
 >    the secret.
 > 5. **App side of `/feed`** (BACKEND-CHANGES §13).
 >

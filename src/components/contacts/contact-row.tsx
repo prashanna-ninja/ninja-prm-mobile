@@ -5,13 +5,14 @@ import { ContactAvatar } from "@/components/contacts/contact-avatar";
 import { RelationshipBadge } from "@/components/contacts/relationship-badge";
 import { TagBadges } from "@/components/contacts/tag-badges";
 import { Building } from "@/lib/icons";
-import type { ContactListItem } from "@/types/contact.types";
+import { parseStringList, type ContactListItem } from "@/types/contact.types";
 
 export function ContactRow({ contact }: { contact: ContactListItem }) {
   const router = useRouter();
 
   // Email is the more useful identifier when both exist; fall back to phone.
-  const subtitle = contact.email || contact.phone;
+  // `phone` is a JSON list (["0403…"]); show the first number, not the brackets.
+  const subtitle = contact.email || parseStringList(contact.phone)[0];
   const activity =
     contact._count.interactions + contact._count.taskContacts > 0
       ? [

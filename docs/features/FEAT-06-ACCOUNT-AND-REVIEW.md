@@ -40,63 +40,10 @@ Test on the **exact** build you submit (TestFlight / Play internal testing), on 
 reviewer sign-in, every tab, Settings links, and Delete account on a throwaway account (not the
 reviewer one).
 
-## 4. App Store Connect
+## 4–5. Store submission
 
-- **Privacy Policy URL** (App Information): `https://www.ninjaprm.com.au/privacy`
-- **Support URL**: `https://www.ninjaprm.com.au/support` · **Marketing URL**: `https://www.ninjaprm.com.au`
-- **Copyright**: `2026 Advice Ninja Pty Ltd`
-- **Sign-in required**: yes. Username `reviewer@adviceninja.com.au`, password: leave blank or
-  write "Not applicable – passwordless" if the form insists.
-- **Highly regulated industry**: No.
-- **App Privacy**: Data used to track you: none. Data linked to you, all for **App
-  Functionality** only:
-  - Contact Info: name, email address, phone number
-  - User Content: emails or text messages, audio data, other user content
-  - Identifiers: user ID, device ID (push token)
-  - Not collected: location, contacts (device address book), health, financial info, browsing,
-    search history, diagnostics, purchases (the app sells nothing).
-- **Age rating**: answer as it is. No violence, gambling or mature themes. Messaging only reaches
-  the user's own contacts by SMS; there's no chat between strangers.
-
-### Review notes (paste into App Review Information → Notes)
-
-```
-WHAT THE APP IS
-Ninja PRM is the mobile companion to Ninja PRM (www.ninjaprm.com.au), a personal relationship manager for professionals: contacts, follow-up tasks, call and meeting recordings with transcripts and summaries, and two-way business SMS. Accounts and subscriptions are created on our website; the app sells nothing and contains no purchase links.
-
-SIGNING IN
-Sign-in is passwordless (a one-time link is emailed), which a reviewer cannot receive, so we enabled a bypass for one address. On the sign-in screen enter reviewer@adviceninja.com.au and tap Login; you are signed in straight away with no password and no email. The account is pre-loaded with sample data and does not expire.
-
-MAIN FEATURES (bottom tabs)
-- Home: recording stats and recent recordings. The gear (top right) opens Settings.
-- Messages: two-way SMS through the customer's CrazyTel business number. The review account has no CrazyTel number connected, so this tab explains how to connect one on the web. Sending real texts needs a paid CrazyTel line.
-- Recordings: call and meeting recordings with audio playback, transcript, summary and action items.
-- Contacts: search, create, edit, tag, and log interactions.
-- Tasks: to-do list with due dates; tick to complete.
-- Settings: theme, notifications, Support, Privacy Policy, Terms of Service, Sign out, Delete account.
-
-ACCOUNT DELETION
-Settings > Delete account. After two confirmations the account and all its data are deleted immediately on our server, any subscription is cancelled, and the user is signed out. No email or support contact needed. It is also available on the web at https://www.ninjaprm.com.au/account/delete.
-
-AI
-Recordings are transcribed and summarised on our server by Groq, Inc. This is disclosed in our privacy policy (section 4). The app itself sends nothing to any AI service.
-
-EXTERNAL SERVICES
-The app talks only to our API at https://www.ninjaprm.com.au (Advice Ninja Pty Ltd) and Expo's push service. It contains no analytics, advertising or tracking SDKs. It does not access the camera, microphone, photos, location or device contacts.
-```
-
-## 5. Google Play Console
-
-- **Privacy policy**: `https://www.ninjaprm.com.au/privacy`
-- **App access**: "All or some functionality is restricted" → add instructions: the same email and
-  steps as the Apple notes "SIGNING IN".
-- **Data safety**: collects name, email, phone number, messages (SMS), audio (recordings), other
-  user-generated content, app interactions none, device IDs (push). Purpose: App functionality,
-  Account management. Not shared with third parties for their own use. Encrypted in transit: yes.
-  Users can request deletion: yes. **Delete account URL**:
-  `https://www.ninjaprm.com.au/account/delete`.
-- **Ads**: No. **Target audience**: 18+. **Content rating**: questionnaire, no restricted content.
-- **Notifications** (Android 13+): the app asks for permission in context (push prompt card).
+Moved to **`docs/APP-STORE-SUBMISSION.md`**, the full guide for both stores: metadata, review
+notes, App Privacy, Data safety, age and content rating, screenshots, and what to do if rejected.
 
 ## 6. Known review risks (accepted)
 

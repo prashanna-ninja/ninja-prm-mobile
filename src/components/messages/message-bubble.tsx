@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 
+import { LinkifiedText } from "@/components/ui/linkified-text";
 import { CheckCheck, CircleAlert } from "@/lib/icons";
 import { formatDayDivider, formatMessageTime, statusLabel } from "@/lib/sms";
 import type { SmsMessage } from "@/types/sms.types";
@@ -33,8 +34,17 @@ export function MessageBubble({
         }`}
       >
         {message.contentAvailable ? (
-          <Text
+          <LinkifiedText
             selectable
+            // On the orange outbound bubble an orange link would vanish:
+            // keep the bubble's text colour there and let the underline mark it.
+            linkClassName={
+              outbound
+                ? failed
+                  ? "text-destructive"
+                  : "text-primary-foreground"
+                : "text-primary-strong"
+            }
             className={`font-sans text-[15px] leading-[21px] ${
               outbound
                 ? failed
@@ -44,7 +54,7 @@ export function MessageBubble({
             }`}
           >
             {message.body}
-          </Text>
+          </LinkifiedText>
         ) : (
           // CrazyTel reported that a text happened but not what it said.
           <Text
